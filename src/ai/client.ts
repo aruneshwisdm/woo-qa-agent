@@ -50,6 +50,40 @@ export class AIClient {
     if (block.type !== 'text') throw new Error('Unexpected response type');
     return block.text;
   }
+
+  async chatWithImages(
+    tier: ModelTier,
+    prompt: string,
+    images: Array<{ base64: string; mediaType: string }>,
+  ): Promise<string> {
+    const content: Array<
+      | { type: 'image'; source: { type: 'base64'; media_type: string; data: string } }
+      | { type: 'text'; text: string }
+    > = [];
+
+    for (const img of images) {
+      content.push({
+        type: 'image',
+        source: {
+          type: 'base64',
+          media_type: img.mediaType,
+          data: img.base64,
+        },
+      });
+    }
+
+    content.push({ type: 'text', text: prompt });
+
+    const response = await this.client.messages.create({
+      model: MODEL_MAP[tier],
+      max_tokens: 1024,
+      messages: [{ role: 'user', content: content as any }],
+    });
+
+    const block = response.content[0];
+    if (block.type !== 'text') throw new Error('Unexpected response type');
+    return block.text;
+  }
 }
 
 export function createAIClient(config: AgentConfig): AIClient {

@@ -128,4 +128,76 @@ export interface AgentConfig {
   maxTier: 0 | 1 | 2 | 3;
   timeout: number;
   dbPath: string;
+  visual?: VisualDiffConfig;
+}
+
+export interface VisualDiffConfig {
+  enabled: boolean;
+  baselineDir: string;
+  diffOutputDir: string;
+  threshold: number;
+  diffPixelRatio: number;
+  includeAntialiasing: boolean;
+  fullPage: boolean;
+  captureOn: 'every_step' | 'verify_steps' | 'screenshot_steps' | 'custom';
+  vlmVerify: boolean;
+  vlmThreshold: number;
+  maskRules: MaskRule[];
+  viewportSize: { width: number; height: number };
+  autoApprove: boolean;
+}
+
+export interface MaskRule {
+  name: string;
+  selector?: string;
+  region?: { x: number; y: number; width: number; height: number };
+  type: 'ignore' | 'blur';
+}
+
+export interface ResolvedMask {
+  name: string;
+  region: { x: number; y: number; width: number; height: number };
+}
+
+export interface VisualDiffResult {
+  stepId: string;
+  baselinePath: string;
+  currentPath: string;
+  diffPath: string;
+  totalPixels: number;
+  diffPixels: number;
+  diffPercentage: number;
+  threshold: number;
+  passed: boolean;
+  maskedRegions: string[];
+  vlmVerdict?: VlmVisualVerdict;
+}
+
+export interface VlmVisualVerdict {
+  isRegression: boolean;
+  confidence: number;
+  category:
+    | 'layout_shift'
+    | 'color_change'
+    | 'missing_element'
+    | 'new_element'
+    | 'text_change'
+    | 'dynamic_content'
+    | 'font_rendering'
+    | 'acceptable';
+  description: string;
+  affectedArea: string;
+  severity: 'critical' | 'major' | 'minor' | 'cosmetic';
+}
+
+export interface BaselineInfo {
+  flowName: string;
+  stepId: string;
+  baselinePath: string;
+  status: 'pending' | 'approved' | 'rejected';
+  version: number;
+  viewportWidth: number;
+  viewportHeight: number;
+  createdAt: string;
+  updatedAt: string;
 }

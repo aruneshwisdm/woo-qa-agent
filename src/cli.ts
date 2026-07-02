@@ -8,6 +8,10 @@ import { QAAgent } from './core/agent.js';
 import { ConsoleReporter } from './reporter/console-reporter.js';
 import { JsonReporter } from './reporter/json-reporter.js';
 import { ReplayCache } from './memory/cache.js';
+import { loadVisualConfig } from './visual/config.js';
+import { BaselineManager } from './visual/baseline-manager.js';
+import { initDatabase } from './memory/db.js';
+import chalk from 'chalk';
 
 const program = new Command();
 
@@ -29,7 +33,21 @@ program
   .option('--max-tier <tier>', 'Maximum planner tier (0-3)', '3')
   .option('--wp-url <url>', 'WordPress site URL')
   .option('--json', 'Output JSON report', false)
+  .option('--visual', 'Enable visual regression testing', false)
+  .option('--visual-update', 'Update baselines for changed steps', false)
+  .option('--diff-threshold <ratio>', 'Visual diff pixel ratio threshold (0-1)')
   .action(async (flowPath: string | undefined, opts) => {
+    const visualEnabled = opts.visual || opts.visualUpdate;
+    const visualConfig = visualEnabled
+      ? loadVisualConfig({
+          enabled: true,
+          autoApprove: opts.visualUpdate,
+          diffPixelRatio: opts.diffThreshold
+            ? parseFloat(opts.diffThreshold)
+            : undefined,
+        })
+      : undefined;
+
     const config = loadConfig({
       wpUrl: opts.wpUrl,
       headed: opts.headed,
@@ -37,6 +55,7 @@ program
       screenshotOnFailure: opts.screenshotOnFailure,
       screenshotAll: opts.screenshotAll,
       maxTier: parseInt(opts.maxTier, 10) as 0 | 1 | 2 | 3,
+      visual: visualConfig,
     });
 
     const flows = loadFlows(flowPath, opts.all, opts.tag);
@@ -89,6 +108,122 @@ program
     }
 
     cache.close();
+  });
+
+const baseline = program
+  .command('baseline')
+  .description('Manage visual regression baselines');
+
+baseline
+  .command('list')
+  .description('List all baselines and their status')
+  .option('--flow <name>', 'Filter by flow name')
+  .action((opts) => {
+    const config = loadConfig();
+    const db = initDatabase(config.dbPath);
+    const visualConfig = loadVisualConfig();
+    const manager = new BaselineManager(visualConfig.baselineDir, db);
+
+    const baselines = manager.list(opts.flow);
+    if (baselines.length === 0) {
+      console.log('  No baselines found.');
+      db.close();
+      return;
+    }
+
+    console.log('');
+    console.log(chalk.bold('  Visual Baselines'));
+    console.log(chalk.dim('  ' + '─'.repeat(70)));
+
+    for (const b of baselines) {
+      const statusColor =
+        b.status === 'approved'
+          ? chalk.green(b.status.padEnd(9))
+          : chalk.yellow(b.status.padEnd(9));
+      const viewport = `${b.viewportWidth}x${b.viewportHeight}`;
+      const path = `${b.flowName}/${b.stepId}`;
+      console.log(
+        `  ${path.padEnd(36)} ${statusColor} v${b.version}  ${b.updatedAt.slice(0, 10)}  ${viewport}`,
+      );
+    }
+    console.log('');
+    db.close();
+  });
+
+baseline
+  .command('approve')
+  .description('Approve pending baselines')
+  .option('--all', 'Approve all pending baselines')
+  .option('--flow <name>', 'Flow name')
+  .option('--step <id>', 'Step ID')
+  .action((opts) => {
+    const config = loadConfig();
+    const db = initDatabase(config.dbPath);
+    const visualConfig = loadVisualConfig();
+    const manager = new BaselineManager(visualConfig.baselineDir, db);
+
+    if (opts.all) {
+      const count = manager.approveAll();
+      console.log(`  Approved ${count} baseline(s).`);
+    } else if (opts.flow && opts.step) {
+      const ok = manager.approve(opts.flow, opts.step);
+      console.log(ok ? '  Baseline approved.' : '  No pending baseline found.');
+    } else if (opts.flow) {
+      const baselines = manager.list(opts.flow);
+      let count = 0;
+      for (const b of baselines) {
+        if (b.status === 'pending') {
+          manager.approve(b.flowName, b.stepId);
+          count++;
+        }
+      }
+      console.log(`  Approved ${count} baseline(s) for ${opts.flow}.`);
+    } else {
+      console.error('  Use --all, --flow <name>, or --flow <name> --step <id>');
+    }
+    db.close();
+  });
+
+baseline
+  .command('reject')
+  .description('Reject pending baselines')
+  .option('--flow <name>', 'Flow name')
+  .option('--step <id>', 'Step ID')
+  .action((opts) => {
+    if (!opts.flow || !opts.step) {
+      console.error('  --flow and --step are required');
+      return;
+    }
+    const config = loadConfig();
+    const db = initDatabase(config.dbPath);
+    const visualConfig = loadVisualConfig();
+    const manager = new BaselineManager(visualConfig.baselineDir, db);
+    const ok = manager.reject(opts.flow, opts.step);
+    console.log(ok ? '  Baseline rejected.' : '  No pending baseline found.');
+    db.close();
+  });
+
+baseline
+  .command('delete')
+  .description('Delete baselines')
+  .option('--all', 'Delete all baselines')
+  .option('--flow <name>', 'Delete baselines for a flow')
+  .action((opts) => {
+    const config = loadConfig();
+    const db = initDatabase(config.dbPath);
+    const visualConfig = loadVisualConfig();
+    const manager = new BaselineManager(visualConfig.baselineDir, db);
+
+    if (opts.all) {
+      const count = manager.deleteBaselines();
+      console.log(`  Deleted ${count} baseline(s).`);
+    } else if (opts.flow) {
+      const count = manager.deleteBaselines(opts.flow);
+      console.log(`  Deleted ${count} baseline(s) for ${opts.flow}.`);
+    } else {
+      console.error('  Use --all or --flow <name>');
+    }
+    db.close();
   });
 
 program

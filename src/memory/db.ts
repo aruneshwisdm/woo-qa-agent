@@ -45,6 +45,42 @@ export function initDatabase(dbPath: string): Database.Database {
       screenshot_path TEXT,
       created_at      TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS visual_baselines (
+      id              INTEGER PRIMARY KEY AUTOINCREMENT,
+      flow_name       TEXT NOT NULL,
+      step_id         TEXT NOT NULL,
+      baseline_path   TEXT NOT NULL,
+      mask_regions    TEXT,
+      viewport_width  INTEGER NOT NULL,
+      viewport_height INTEGER NOT NULL,
+      status          TEXT NOT NULL DEFAULT 'pending',
+      approved_by     TEXT,
+      created_at      TEXT NOT NULL,
+      updated_at      TEXT NOT NULL,
+      version         INTEGER DEFAULT 1,
+      previous_id     INTEGER REFERENCES visual_baselines(id)
+    );
+
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_visual_baselines_active
+      ON visual_baselines(flow_name, step_id)
+      WHERE status IN ('pending', 'approved');
+
+    CREATE TABLE IF NOT EXISTS visual_diff_history (
+      id              INTEGER PRIMARY KEY AUTOINCREMENT,
+      run_id          INTEGER REFERENCES run_history(id),
+      flow_name       TEXT NOT NULL,
+      step_id         TEXT NOT NULL,
+      baseline_id     INTEGER REFERENCES visual_baselines(id),
+      diff_percentage REAL NOT NULL,
+      diff_pixels     INTEGER NOT NULL,
+      total_pixels    INTEGER NOT NULL,
+      passed          INTEGER NOT NULL,
+      vlm_verdict     TEXT,
+      diff_image_path TEXT,
+      current_path    TEXT,
+      created_at      TEXT NOT NULL
+    );
   `);
 
   return db;

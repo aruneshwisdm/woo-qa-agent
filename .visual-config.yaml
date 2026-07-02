@@ -1,0 +1,60 @@
+# Visual regression testing configuration
+enabled: true
+threshold: 0.1
+diffPixelRatio: 0.01
+includeAntialiasing: false
+fullPage: false
+captureOn: every_step
+vlmVerify: true
+vlmThreshold: 0.005
+
+viewport:
+  width: 1280
+  height: 720
+
+maskRules:
+  - name: WP Admin Bar
+    selector: "#wpadminbar"
+    type: ignore
+
+  - name: Nonce Fields
+    selector: "input[name='_wpnonce'], input[name='woocommerce-process-checkout-nonce']"
+    type: ignore
+
+  - name: Cart Hash
+    selector: "input[name='_wp_http_referer']"
+    type: ignore
+
+  - name: Dynamic Timestamps
+    selector: ".woocommerce-order-received time, .order-date, .comment-date"
+    type: ignore
+
+  - name: CAPTCHA
+    selector: ".g-recaptcha, .h-captcha, .cf-turnstile"
+    type: ignore
+
+  - name: Ad Slots
+    selector: "[id^='google_ads'], .ad-container, .advertisement"
+    type: ignore
+
+  - name: Live Chat Widget
+    selector: "#tidio-chat, .intercom-lightweight-app, .crisp-client"
+    type: ignore
+
+flowOverrides:
+  guest-checkout:
+    captureOn: every_step
+    additionalMasks:
+      - name: Order Number
+        selector: ".woocommerce-order-overview__order strong"
+        type: ignore
+      - name: Order Date
+        selector: ".woocommerce-order-overview__date strong"
+        type: ignore
+
+  admin-product-crud:
+    captureOn: verify_steps
+    additionalMasks:
+      - name: Admin Notices
+        selector: ".notice, .updated"
+        type: blur

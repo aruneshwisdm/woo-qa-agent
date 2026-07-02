@@ -5,14 +5,29 @@ import { executeAction } from '../executor/actions.js';
 import { captureScreenshot } from '../executor/screenshot.js';
 import { runEvaluatorPipeline, createDefaultEvaluators } from '../evaluators/evaluator.js';
 import { ReplayCache } from '../memory/cache.js';
+import { BaselineManager } from '../visual/baseline-manager.js';
+import { AIClient, createAIClient } from '../ai/client.js';
 
 export class QAAgent {
   private config: AgentConfig;
   private cache: ReplayCache;
+  private baselineManager?: BaselineManager;
+  private aiClient?: AIClient;
 
   constructor(config: AgentConfig) {
     this.config = config;
     this.cache = new ReplayCache(config.dbPath);
+
+    if (config.visual?.enabled) {
+      this.baselineManager = new BaselineManager(
+        config.visual.baselineDir,
+        this.cache['db'],
+      );
+
+      if (config.visual.vlmVerify && config.anthropicApiKey) {
+        this.aiClient = createAIClient(config);
+      }
+    }
   }
 
   async runFlow(flow: FlowDefinition): Promise<FlowResult> {
@@ -32,7 +47,11 @@ export class QAAgent {
     });
     const page = await context.newPage();
 
-    const evaluators = createDefaultEvaluators();
+    const evaluators = createDefaultEvaluators(
+      this.config.visual,
+      this.baselineManager,
+      this.aiClient,
+    );
 
     try {
       for (const step of flow.steps) {

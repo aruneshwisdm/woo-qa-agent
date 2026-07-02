@@ -9,3 +9,5 @@ fixtures/screenshots/*.png
 playwright-report/
 test-results/
 *.tsbuildinfo
+diff-output/
+reports/

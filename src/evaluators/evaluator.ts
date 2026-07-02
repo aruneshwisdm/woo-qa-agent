@@ -1,8 +1,11 @@
 import type { Page } from 'playwright';
-import type { Step, FlowDefinition, StepResult, EvalResult } from '../core/types.js';
+import type { Step, FlowDefinition, StepResult, EvalResult, VisualDiffConfig } from '../core/types.js';
 import { DomDiffEvaluator } from './dom-diff.js';
 import { ConsoleMonitorEvaluator } from './console-monitor.js';
 import { HttpMonitorEvaluator } from './http-monitor.js';
+import { VisualDiffEvaluator } from './visual-diff.js';
+import type { BaselineManager } from '../visual/baseline-manager.js';
+import type { AIClient } from '../ai/client.js';
 
 export interface StepContext {
   page: Page;
@@ -23,12 +26,24 @@ export interface Evaluator {
   runAfterFlow?(context: FlowContext): Promise<EvalResult[]>;
 }
 
-export function createDefaultEvaluators(): Evaluator[] {
-  return [
+export function createDefaultEvaluators(
+  visualConfig?: VisualDiffConfig,
+  baselineManager?: BaselineManager,
+  aiClient?: AIClient,
+): Evaluator[] {
+  const evaluators: Evaluator[] = [
     new DomDiffEvaluator(),
     new ConsoleMonitorEvaluator(),
     new HttpMonitorEvaluator(),
   ];
+
+  if (visualConfig?.enabled && baselineManager) {
+    evaluators.push(
+      new VisualDiffEvaluator(visualConfig, baselineManager, aiClient),
+    );
+  }
+
+  return evaluators;
 }
 
 export async function runEvaluatorPipeline(
