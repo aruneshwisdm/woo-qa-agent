@@ -71,7 +71,7 @@ export class QAAgent {
           cost.outputTokens += planResult.tier > 0 ? 100 : 0;
           if (planResult.tier >= 2) cost.screenshotsAnalyzed++;
 
-          await executeAction(page, step, planResult.selector, this.config.timeout);
+          await executeAction(page, step, planResult.selector, this.config.timeout, this.config.wpUrl);
 
           if (planResult.tier > 0) {
             this.cache.set(flow.name, step.id, step.target, planResult.selector, {

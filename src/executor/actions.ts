@@ -6,16 +6,26 @@ export async function executeAction(
   step: Step,
   selector: string,
   timeout: number,
+  baseUrl?: string,
 ): Promise<void> {
   const stepTimeout = step.timeout ?? timeout;
 
   switch (step.action) {
-    case 'navigate':
-      await page.goto(selector.startsWith('http') ? selector : page.url().replace(/\/[^/]*$/, '') + selector, {
+    case 'navigate': {
+      let url: string;
+      if (selector.startsWith('http')) {
+        url = selector;
+      } else if (baseUrl) {
+        url = `${baseUrl.replace(/\/+$/, '')}${selector.startsWith('/') ? '' : '/'}${selector}`;
+      } else {
+        url = page.url().replace(/\/[^/]*$/, '') + selector;
+      }
+      await page.goto(url, {
         waitUntil: 'domcontentloaded',
         timeout: stepTimeout,
       });
       break;
+    }
 
     case 'click':
       await page.locator(selector).first().click({ timeout: stepTimeout });

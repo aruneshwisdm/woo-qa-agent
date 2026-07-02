@@ -1,0 +1,32 @@
+{
+  "landingPage": "/shop",
+  "phpExtensionBundles": ["kitchen-sink"],
+  "features": {
+    "networking": true
+  },
+  "plugins": ["woocommerce"],
+  "steps": [
+    {
+      "step": "defineWpConfigConsts",
+      "consts": {
+        "WC_ABSPATH": "/wordpress/wp-content/plugins/woocommerce/"
+      }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; WC_Install::install(); update_option('woocommerce_store_address', '123 Test St'); update_option('woocommerce_store_city', 'Test City'); update_option('woocommerce_default_country', 'US:NY'); update_option('woocommerce_store_postcode', '10001'); update_option('woocommerce_currency', 'USD'); update_option('woocommerce_calc_taxes', 'no'); update_option('woocommerce_enable_signup_and_login_from_checkout', 'no'); update_option('woocommerce_enable_guest_checkout', 'yes'); ?>"
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; $product = new WC_Product_Simple(); $product->set_name('Test Simple Product'); $product->set_regular_price('19.99'); $product->set_status('publish'); $product->set_manage_stock(true); $product->set_stock_quantity(100); $product->set_catalog_visibility('visible'); $product->save(); ?>"
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; if (!get_page_by_path('shop')) { wp_insert_post(['post_title' => 'Shop', 'post_content' => '[products]', 'post_status' => 'publish', 'post_type' => 'page']); } if (!get_page_by_path('cart')) { wp_insert_post(['post_title' => 'Cart', 'post_content' => '[woocommerce_cart]', 'post_status' => 'publish', 'post_type' => 'page']); } if (!get_page_by_path('checkout')) { wp_insert_post(['post_title' => 'Checkout', 'post_content' => '[woocommerce_checkout]', 'post_status' => 'publish', 'post_type' => 'page']); } update_option('woocommerce_shop_page_id', get_page_by_path('shop')->ID); update_option('woocommerce_cart_page_id', get_page_by_path('cart')->ID); update_option('woocommerce_checkout_page_id', get_page_by_path('checkout')->ID); update_option('woocommerce_checkout_page_id', get_page_by_path('checkout')->ID); ?>"
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; update_option('woocommerce_cod_settings', array('enabled' => 'yes', 'title' => 'Cash on delivery', 'description' => 'Pay with cash upon delivery.')); ?>"
+    }
+  ]
+}

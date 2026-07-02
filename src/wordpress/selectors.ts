@@ -29,14 +29,17 @@ export const WOO_SELECTORS = {
     orderReceived: '.woocommerce-order-received, .entry-title:has-text("Order received")',
   },
   blocksCheckout: {
-    firstName: '#billing-first_name, #email',
+    firstName: '#billing-first_name',
     lastName: '#billing-last_name',
     address1: '#billing-address_1',
     city: '#billing-city',
     postcode: '#billing-postcode',
     phone: '#billing-phone, #phone',
     email: '#email',
+    country: '#billing-country',
+    state: '#billing-state',
     placeOrder: '.wc-block-components-checkout-place-order-button, button:has-text("Place Order")',
+    orderReceived: '.woocommerce-order-received, h1:has-text("Order received")',
   },
   account: {
     loginUsername: '#username',
@@ -58,21 +61,26 @@ export const WOO_SELECTORS = {
   },
 } as const;
 
+function combine(classic: string, block: string): string {
+  const parts = new Set([...classic.split(', '), ...block.split(', ')]);
+  return [...parts].join(', ');
+}
+
 const TARGET_SELECTOR_MAP: Record<string, string> = {
   'Add to Cart button': WOO_SELECTORS.shop.addToCart(''),
   'View Cart': WOO_SELECTORS.shop.viewCart,
   'Proceed to Checkout': WOO_SELECTORS.cart.proceedToCheckout,
-  'Billing First Name': WOO_SELECTORS.checkout.firstName,
-  'Billing Last Name': WOO_SELECTORS.checkout.lastName,
-  'Billing Street Address': WOO_SELECTORS.checkout.address1,
-  'Billing City': WOO_SELECTORS.checkout.city,
-  'Billing Postcode': WOO_SELECTORS.checkout.postcode,
-  'Billing Phone': WOO_SELECTORS.checkout.phone,
-  'Billing Email': WOO_SELECTORS.checkout.email,
-  'Billing Country': WOO_SELECTORS.checkout.country,
-  'Billing State': WOO_SELECTORS.checkout.state,
-  'Place Order': WOO_SELECTORS.checkout.placeOrder,
-  'order confirmation': WOO_SELECTORS.checkout.orderReceived,
+  'Billing First Name': combine(WOO_SELECTORS.checkout.firstName, WOO_SELECTORS.blocksCheckout.firstName),
+  'Billing Last Name': combine(WOO_SELECTORS.checkout.lastName, WOO_SELECTORS.blocksCheckout.lastName),
+  'Billing Street Address': combine(WOO_SELECTORS.checkout.address1, WOO_SELECTORS.blocksCheckout.address1),
+  'Billing City': combine(WOO_SELECTORS.checkout.city, WOO_SELECTORS.blocksCheckout.city),
+  'Billing Postcode': combine(WOO_SELECTORS.checkout.postcode, WOO_SELECTORS.blocksCheckout.postcode),
+  'Billing Phone': combine(WOO_SELECTORS.checkout.phone, WOO_SELECTORS.blocksCheckout.phone),
+  'Billing Email': combine(WOO_SELECTORS.checkout.email, WOO_SELECTORS.blocksCheckout.email),
+  'Billing Country': combine(WOO_SELECTORS.checkout.country, WOO_SELECTORS.blocksCheckout.country),
+  'Billing State': combine(WOO_SELECTORS.checkout.state, WOO_SELECTORS.blocksCheckout.state),
+  'Place Order': combine(WOO_SELECTORS.checkout.placeOrder, WOO_SELECTORS.blocksCheckout.placeOrder),
+  'order confirmation': combine(WOO_SELECTORS.checkout.orderReceived, WOO_SELECTORS.blocksCheckout.orderReceived),
 };
 
 export function resolveWpSelector(step: Step): string | null {

@@ -12,7 +12,8 @@ describe('resolveWpSelector', () => {
     };
 
     const selector = resolveWpSelector(step);
-    expect(selector).toBe('#billing_first_name');
+    expect(selector).toContain('#billing_first_name');
+    expect(selector).toContain('#billing-first_name');
   });
 
   it('resolves Place Order', () => {
@@ -23,7 +24,8 @@ describe('resolveWpSelector', () => {
     };
 
     const selector = resolveWpSelector(step);
-    expect(selector).toBe('#place_order');
+    expect(selector).toContain('#place_order');
+    expect(selector).toContain('.wc-block-components-checkout-place-order-button');
   });
 
   it('resolves Proceed to Checkout', () => {
