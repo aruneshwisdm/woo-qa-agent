@@ -1,0 +1,51 @@
+name: account-lifecycle
+description: Register a new account, log in, and view order history
+tags: [account, critical]
+
+preconditions: []
+
+steps:
+  - id: nav-my-account
+    action: navigate
+    target: /my-account
+
+  - id: fill-reg-email
+    action: fill
+    target: Registration email field
+    value: "testuser-qa@example.com"
+
+  - id: fill-reg-password
+    action: fill
+    target: Registration password field
+    value: "TestPassword123!"
+
+  - id: click-register
+    action: click
+    target: Register button
+    critical: true
+
+  - id: verify-logged-in
+    action: verify_text
+    target: dashboard or welcome message
+    expect: "Hello"
+
+  - id: nav-orders
+    action: click
+    target: Orders link in account navigation
+
+  - id: verify-orders-page
+    action: verify_text
+    target: orders page heading or no orders message
+    expect: "Orders"
+
+  - id: click-logout
+    action: click
+    target: Logout link
+
+  - id: verify-logged-out
+    action: verify_element
+    target: Login form on my-account page
+
+postconditions:
+  - type: url_contains
+    value: /my-account

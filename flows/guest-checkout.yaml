@@ -1,0 +1,102 @@
+name: guest-checkout
+description: Complete checkout as a guest user with a simple product
+tags: [checkout, critical, guest, revenue]
+
+preconditions:
+  - type: product_exists
+    product:
+      name: "Test Simple Product"
+      price: 19.99
+      stock: 100
+
+steps:
+  - id: nav-shop
+    action: navigate
+    target: /shop
+
+  - id: click-add-to-cart
+    action: click
+    target: Add to Cart button for "Test Simple Product"
+    critical: true
+
+  - id: verify-cart-notice
+    action: verify_text
+    target: view cart link or "has been added to your cart" notice
+    expect: "has been added to your cart"
+
+  - id: nav-cart
+    action: navigate
+    target: /cart
+
+  - id: verify-cart-item
+    action: verify_text
+    target: "Test Simple Product" in cart table
+    expect: "Test Simple Product"
+
+  - id: click-checkout
+    action: click
+    target: Proceed to Checkout button
+    critical: true
+
+  - id: fill-first-name
+    action: fill
+    target: Billing First Name field
+    value: "Test"
+
+  - id: fill-last-name
+    action: fill
+    target: Billing Last Name field
+    value: "Customer"
+
+  - id: fill-address
+    action: fill
+    target: Billing Street Address field
+    value: "123 Test Street"
+
+  - id: fill-city
+    action: fill
+    target: Billing City field
+    value: "Test City"
+
+  - id: fill-postcode
+    action: fill
+    target: Billing Postcode field
+    value: "10001"
+
+  - id: fill-phone
+    action: fill
+    target: Billing Phone field
+    value: "5551234567"
+
+  - id: fill-email
+    action: fill
+    target: Billing Email field
+    value: "test@example.com"
+
+  - id: select-country
+    action: select
+    target: Billing Country dropdown
+    value: "United States (US)"
+
+  - id: select-state
+    action: select
+    target: Billing State dropdown
+    value: "New York"
+
+  - id: click-place-order
+    action: click
+    target: Place Order button
+    critical: true
+    timeout: 30000
+
+  - id: verify-order-received
+    action: verify_text
+    target: order confirmation page
+    expect: "Order received"
+    critical: true
+
+postconditions:
+  - type: order_created
+    status: processing
+  - type: url_contains
+    value: /checkout/order-received/

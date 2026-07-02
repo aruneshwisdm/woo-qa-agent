@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+*.db
+*.sqlite
+.wp-env.override.json
+screenshots/
+fixtures/screenshots/*.png
+playwright-report/
+test-results/
+*.tsbuildinfo

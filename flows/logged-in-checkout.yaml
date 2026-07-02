@@ -1,0 +1,68 @@
+name: logged-in-checkout
+description: Complete checkout as a logged-in user
+tags: [checkout, critical, authenticated, revenue]
+
+preconditions:
+  - type: product_exists
+    product:
+      name: "Test Simple Product"
+      price: 19.99
+
+steps:
+  - id: nav-my-account
+    action: navigate
+    target: /my-account
+
+  - id: fill-username
+    action: fill
+    target: Login username field
+    value: "customer"
+
+  - id: fill-password
+    action: fill
+    target: Login password field
+    value: "password"
+
+  - id: click-login
+    action: click
+    target: Log In button
+    critical: true
+
+  - id: nav-shop
+    action: navigate
+    target: /shop
+
+  - id: click-add-to-cart
+    action: click
+    target: Add to Cart button for "Test Simple Product"
+    critical: true
+
+  - id: nav-cart
+    action: navigate
+    target: /cart
+
+  - id: verify-cart-item
+    action: verify_text
+    target: Test Simple Product in cart
+    expect: "Test Simple Product"
+
+  - id: click-checkout
+    action: click
+    target: Proceed to Checkout button
+    critical: true
+
+  - id: click-place-order
+    action: click
+    target: Place Order button
+    critical: true
+    timeout: 30000
+
+  - id: verify-order-received
+    action: verify_text
+    target: order confirmation page
+    expect: "Order received"
+    critical: true
+
+postconditions:
+  - type: order_created
+    status: processing

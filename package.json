@@ -1,0 +1,41 @@
+{
+  "name": "woo-qa-agent",
+  "version": "0.1.0",
+  "description": "AI-driven QA agent for WordPress/WooCommerce",
+  "type": "module",
+  "bin": {
+    "woo-qa": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "qa": "node --import tsx src/index.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "tsc --noEmit",
+    "wp:start": "npx wp-env start",
+    "wp:stop": "npx wp-env stop",
+    "wp:reset": "npx wp-env clean all && npx wp-env start",
+    "wp:seed": "bash scripts/seed-data.sh"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.109.0",
+    "better-sqlite3": "^11.0.0",
+    "chalk": "^5.4.0",
+    "commander": "^13.0.0",
+    "pixelmatch": "^6.0.0",
+    "playwright": "^1.50.0",
+    "pngjs": "^7.0.0",
+    "yaml": "^2.7.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.0",
+    "@types/node": "^22.0.0",
+    "@wordpress/env": "^10.0.0",
+    "tsup": "^8.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

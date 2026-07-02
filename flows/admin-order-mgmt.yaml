@@ -1,0 +1,66 @@
+name: admin-order-mgmt
+description: Admin processes an order and changes its status
+tags: [admin, orders, critical]
+
+preconditions:
+  - type: product_exists
+    product:
+      name: "Test Simple Product"
+      price: 19.99
+
+steps:
+  - id: nav-admin-login
+    action: navigate
+    target: /wp-login.php
+
+  - id: fill-admin-username
+    action: fill
+    target: Admin username field
+    value: "admin"
+
+  - id: fill-admin-password
+    action: fill
+    target: Admin password field
+    value: "password"
+
+  - id: click-admin-login
+    action: click
+    target: Admin Log In button
+    critical: true
+
+  - id: nav-orders
+    action: navigate
+    target: /wp-admin/edit.php?post_type=shop_order
+
+  - id: verify-orders-page
+    action: verify_text
+    target: Orders admin page heading
+    expect: "Orders"
+
+  - id: click-first-order
+    action: click
+    target: First order link in the orders table
+
+  - id: verify-order-detail
+    action: verify_text
+    target: Order detail page
+    expect: "Order"
+
+  - id: select-status-completed
+    action: select
+    target: Order status dropdown
+    value: "Completed"
+
+  - id: click-update-order
+    action: click
+    target: Update Order button
+    critical: true
+
+  - id: verify-status-updated
+    action: verify_text
+    target: Order updated confirmation
+    expect: "Order updated"
+
+postconditions:
+  - type: order_status
+    status: completed

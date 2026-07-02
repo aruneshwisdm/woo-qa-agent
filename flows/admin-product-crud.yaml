@@ -1,0 +1,64 @@
+name: admin-product-crud
+description: Admin creates a simple product and verifies it appears on the frontend
+tags: [admin, product, critical]
+
+preconditions: []
+
+steps:
+  - id: nav-admin-login
+    action: navigate
+    target: /wp-login.php
+
+  - id: fill-admin-username
+    action: fill
+    target: Admin username field
+    value: "admin"
+
+  - id: fill-admin-password
+    action: fill
+    target: Admin password field
+    value: "password"
+
+  - id: click-admin-login
+    action: click
+    target: Admin Log In button
+    critical: true
+
+  - id: nav-add-product
+    action: navigate
+    target: /wp-admin/post-new.php?post_type=product
+
+  - id: fill-product-title
+    action: fill
+    target: Product title field
+    value: "QA Agent Test Product"
+
+  - id: fill-product-price
+    action: fill
+    target: Regular price field
+    value: "29.99"
+
+  - id: click-publish
+    action: click
+    target: Publish button
+    critical: true
+    timeout: 15000
+
+  - id: verify-published
+    action: verify_text
+    target: Product published confirmation
+    expect: "Product published"
+
+  - id: nav-frontend-shop
+    action: navigate
+    target: /shop
+
+  - id: verify-product-visible
+    action: verify_text
+    target: QA Agent Test Product on shop page
+    expect: "QA Agent Test Product"
+    critical: true
+
+postconditions:
+  - type: product_visible
+    value: "QA Agent Test Product"
